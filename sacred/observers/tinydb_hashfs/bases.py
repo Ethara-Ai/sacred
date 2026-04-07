@@ -101,19 +101,4 @@ class FileSerializer(Serializer):
 
 
 def get_db_file_manager(root_dir) -> Tuple[TinyDB, HashFS]:
-    root_dir = Path(root_dir)
-    fs = HashFS(root_dir / "hashfs", depth=3, width=2, algorithm="md5")
-
-    # Setup Serialisation object for non list/dict objects
-    serialization_store = SerializationMiddleware()
-    serialization_store.register_serializer(DateTimeSerializer(), "TinyDate")
-    serialization_store.register_serializer(FileSerializer(fs), "TinyFile")
-
-    if opt.has_numpy:
-        serialization_store.register_serializer(NdArraySerializer(), "TinyArray")
-    if opt.has_pandas:
-        serialization_store.register_serializer(DataFrameSerializer(), "TinyDataFrame")
-        serialization_store.register_serializer(SeriesSerializer(), "TinySeries")
-
-    db = TinyDB(os.path.join(root_dir, "metadata.json"), storage=serialization_store)
-    return db, fs
+    pass

@@ -42,109 +42,46 @@ class SqlObserver(RunObserver):
     @classmethod
     def create_from(cls, engine, session, priority=DEFAULT_SQL_PRIORITY):
         """Instantiate a SqlObserver with an existing engine and session."""
-        self = cls.__new__(cls)  # skip __init__ call
-        self.engine = engine
-        self.session = session
-        self.priority = priority
-        self.run = None
-        self.lock = Lock()
-        return self
+        pass
 
     def started_event(
         self, ex_info, command, host_info, start_time, config, meta_info, _id
     ):
-        return self._add_event(
-            ex_info,
-            command,
-            host_info,
-            config,
-            meta_info,
-            _id,
-            "RUNNING",
-            start_time=start_time,
-        )
+        pass
 
     def queued_event(
         self, ex_info, command, host_info, queue_time, config, meta_info, _id
     ):
-        return self._add_event(
-            ex_info, command, host_info, config, meta_info, _id, "QUEUED"
-        )
+        pass
 
     def _add_event(
         self, ex_info, command, host_info, config, meta_info, _id, status, **kwargs
     ):
-        from .sql_bases import Base, Experiment, Host, Run
-
-        Base.metadata.create_all(self.engine)
-        sql_exp = Experiment.get_or_create(ex_info, self.session)
-        sql_host = Host.get_or_create(host_info, self.session)
-        if _id is None:
-            i = self.session.query(Run).order_by(Run.id.desc()).first()
-            _id = 0 if i is None else i.id + 1
-
-        self.run = Run(
-            run_id=str(_id),
-            config=json.dumps(flatten(config)),
-            command=command,
-            priority=meta_info.get("priority", 0),
-            comment=meta_info.get("comment", ""),
-            experiment=sql_exp,
-            host=sql_host,
-            status=status,
-            **kwargs,
-        )
-        self.session.add(self.run)
-        self.save()
-        return _id or self.run.run_id
+        pass
 
     def heartbeat_event(self, info, captured_out, beat_time, result):
-        self.run.info = json.dumps(flatten(info))
-        self.run.captured_out = captured_out
-        self.run.heartbeat = beat_time
-        self.run.result = result
-        self.save()
+        pass
 
     def completed_event(self, stop_time, result):
-        self.run.stop_time = stop_time
-        self.run.result = result
-        self.run.status = "COMPLETED"
-        self.save()
+        pass
 
     def interrupted_event(self, interrupt_time, status):
-        self.run.stop_time = interrupt_time
-        self.run.status = status
-        self.save()
+        pass
 
     def failed_event(self, fail_time, fail_trace):
-        self.run.stop_time = fail_time
-        self.run.fail_trace = "\n".join(fail_trace)
-        self.run.status = "FAILED"
-        self.save()
+        pass
 
     def resource_event(self, filename):
-        from .sql_bases import Resource
-
-        res = Resource.get_or_create(filename, self.session)
-        self.run.resources.append(res)
-        self.save()
+        pass
 
     def artifact_event(self, name, filename, metadata=None, content_type=None):
-        from .sql_bases import Artifact
-
-        a = Artifact.create(name, filename)
-        self.run.artifacts.append(a)
-        self.save()
+        pass
 
     def save(self):
-        with self.lock:
-            self.session.commit()
+        pass
 
     def query(self, _id):
-        from .sql_bases import Run
-
-        run = self.session.query(Run).filter_by(id=_id).first()
-        return run.to_json()
+        pass
 
     def __eq__(self, other):
         if isinstance(other, SqlObserver):
@@ -162,4 +99,4 @@ def sql_option(args, run):
 
     The typical form is: dialect://username:password@host:port/database
     """
-    run.observers.append(SqlObserver(args))
+    pass

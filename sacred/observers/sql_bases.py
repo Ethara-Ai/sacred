@@ -17,18 +17,7 @@ class Source(Base):
 
     @classmethod
     def get_or_create(cls, filename, md5sum, session, basedir):
-        instance = (
-            session.query(cls).filter_by(filename=filename, md5sum=md5sum).first()
-        )
-        if instance:
-            return instance
-        full_path = os.path.join(basedir, filename)
-        md5sum_ = get_digest(full_path)
-        assert md5sum_ == md5sum, "found md5 mismatch for {}: {} != {}".format(
-            filename, md5sum, md5sum_
-        )
-        with open(full_path, "r") as f:
-            return cls(filename=filename, md5sum=md5sum, content=f.read())
+        pass
 
     source_id = sa.Column(sa.Integer, primary_key=True)
     filename = sa.Column(sa.String(256))
@@ -44,12 +33,7 @@ class Repository(Base):
 
     @classmethod
     def get_or_create(cls, url, commit, dirty, session):
-        instance = (
-            session.query(cls).filter_by(url=url, commit=commit, dirty=dirty).first()
-        )
-        if instance:
-            return instance
-        return cls(url=url, commit=commit, dirty=dirty)
+        pass
 
     repository_id = sa.Column(sa.Integer, primary_key=True)
     url = sa.Column(sa.String(2048))
@@ -65,11 +49,7 @@ class Dependency(Base):
 
     @classmethod
     def get_or_create(cls, dep, session):
-        name, _, version = dep.partition("==")
-        instance = session.query(cls).filter_by(name=name, version=version).first()
-        if instance:
-            return instance
-        return cls(name=name, version=version)
+        pass
 
     dependency_id = sa.Column(sa.Integer, primary_key=True)
     name = sa.Column(sa.String(32))
@@ -103,14 +83,7 @@ class Resource(Base):
 
     @classmethod
     def get_or_create(cls, filename, session):
-        md5sum = get_digest(filename)
-        instance = (
-            session.query(cls).filter_by(filename=filename, md5sum=md5sum).first()
-        )
-        if instance:
-            return instance
-        with open(filename, "rb") as f:
-            return cls(filename=filename, md5sum=md5sum, content=f.read())
+        pass
 
     resource_id = sa.Column(sa.Integer, primary_key=True)
     filename = sa.Column(sa.String(256))
@@ -126,15 +99,7 @@ class Host(Base):
 
     @classmethod
     def get_or_create(cls, host_info, session):
-        h = dict(
-            hostname=host_info["hostname"],
-            cpu=host_info["cpu"],
-            os=host_info["os"][0],
-            os_info=host_info["os"][1],
-            python_version=host_info["python_version"],
-        )
-
-        return session.query(cls).filter_by(**h).first() or cls(**h)
+        pass
 
     host_id = sa.Column(sa.Integer, primary_key=True)
     cpu = sa.Column(sa.String(64))
@@ -179,39 +144,7 @@ class Experiment(Base):
 
     @classmethod
     def get_or_create(cls, ex_info, session):
-        name = ex_info["name"]
-        # Compute a MD5sum of the ex_info to determine its uniqueness
-        h = hashlib.md5()
-        h.update(json.dumps(ex_info).encode())
-        md5 = h.hexdigest()
-        instance = session.query(cls).filter_by(name=name, md5sum=md5).first()
-        if instance:
-            return instance
-
-        dependencies = [
-            Dependency.get_or_create(d, session) for d in ex_info["dependencies"]
-        ]
-        sources = [
-            Source.get_or_create(s, md5sum, session, ex_info["base_dir"])
-            for s, md5sum in ex_info["sources"]
-        ]
-        repositories = set()
-        for r in ex_info["repositories"]:
-            repository = Repository.get_or_create(
-                r["url"], r["commit"], r["dirty"], session
-            )
-            session.add(repository)
-            repositories.add(repository)
-        repositories = list(repositories)
-
-        return cls(
-            name=name,
-            dependencies=dependencies,
-            sources=sources,
-            repositories=repositories,
-            md5sum=md5,
-            base_dir=ex_info["base_dir"],
-        )
+        pass
 
     experiment_id = sa.Column(sa.Integer, primary_key=True)
     name = sa.Column(sa.String(32))

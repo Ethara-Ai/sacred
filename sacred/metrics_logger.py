@@ -36,32 +36,14 @@ class MetricsLogger:
                     If not specified, an internal counter for each metric
                     is used, incremented by one.
         """
-        if opt.has_numpy:
-            np = opt.np
-            if isinstance(value, np.generic):
-                value = value.item()
-            if isinstance(step, np.generic):
-                step = step.item()
-        if step is None:
-            step = self._metric_step_counter.get(metric_name, -1) + 1
-        self._logged_metrics.put(
-            ScalarMetricLogEntry(metric_name, step, datetime.datetime.utcnow(), value)
-        )
-        self._metric_step_counter[metric_name] = step
+        pass
 
     def get_last_metrics(self):
         """Read all measurement events since last call of the method.
 
         :return List[ScalarMetricLogEntry]
         """
-        read_up_to = self._logged_metrics.qsize()
-        messages = []
-        for i in range(read_up_to):
-            try:
-                messages.append(self._logged_metrics.get_nowait())
-            except Empty:
-                pass
-        return messages
+        pass
 
 
 class ScalarMetricLogEntry:
@@ -90,16 +72,4 @@ def linearize_metrics(logged_metrics):
     "timestamps": [datetime, datetime, datetime]},
     "metric_name2": {...}}
     """
-    metrics_by_name = {}
-    for metric_entry in logged_metrics:
-        if metric_entry.name not in metrics_by_name:
-            metrics_by_name[metric_entry.name] = {
-                "steps": [],
-                "values": [],
-                "timestamps": [],
-                "name": metric_entry.name,
-            }
-        metrics_by_name[metric_entry.name]["steps"].append(metric_entry.step)
-        metrics_by_name[metric_entry.name]["values"].append(metric_entry.value)
-        metrics_by_name[metric_entry.name]["timestamps"].append(metric_entry.timestamp)
-    return metrics_by_name
+    pass

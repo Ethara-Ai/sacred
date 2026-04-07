@@ -37,7 +37,7 @@ class ContextMethodDecorator:
 
             @functools.wraps(self.original_method)
             def decorated(instance, *args, **kwargs):
-                return self.decorator_func(instance, self.original_method, args, kwargs)
+                pass
 
             setattr(self.classx, self.method_name, decorated)
             setattr(decorated, "sacred_patched%s" % self.__class__.__name__, True)

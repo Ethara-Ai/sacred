@@ -343,33 +343,13 @@ class FilteredTracebackException(tb.TracebackException):
         )
 
     def _walk_value(self, obj):
-        if obj.__cause__:
-            obj.__cause__.__traceback__ = self._filter_tb(obj.__cause__.__traceback__)
-            self._walk_value(obj.__cause__)
-        if obj.__context__:
-            obj.__context__.__traceback__ = self._filter_tb(
-                obj.__context__.__traceback__
-            )
-            self._walk_value(obj.__context__)
+        pass
 
     def _filter_tb(self, tb):
-        filtered_tb = []
-        while tb is not None:
-            if not _is_sacred_frame(tb.tb_frame):
-                filtered_tb.append(tb)
-            tb = tb.tb_next
-        if len(filtered_tb) >= 2:
-            for i in range(1, len(filtered_tb)):
-                filtered_tb[i - 1].tb_next = filtered_tb[i]
-        filtered_tb[-1].tb_next = None
-        return filtered_tb[0]
+        pass
 
     def format(self, *, chain=True):
-        for line in super().format(chain=chain):
-            if line == "Traceback (most recent call last):\n":
-                yield "Traceback (most recent calls WITHOUT Sacred internals):\n"
-            else:
-                yield line
+        pass
 
 
 def create_basic_stream_logger():
@@ -415,28 +395,11 @@ def iterate_flattened_separately(dictionary, manually_sorted_keys=None):
     non-dictionary values (sorted by keys), then over the rest
     (sorted by keys), providing full dotted paths for every leaf.
     """
-    manually_sorted_keys = manually_sorted_keys or []
-
-    def get_order(key_and_value):
-        key, value = key_and_value
-        if key in manually_sorted_keys:
-            return 0, manually_sorted_keys.index(key)
-        elif not is_non_empty_dict(value):
-            return 1, key
-        else:
-            return 2, key
-
-    for key, value in sorted(dictionary.items(), key=get_order):
-        if is_non_empty_dict(value):
-            yield key, PATHCHANGE
-            for k, val in iterate_flattened_separately(value, manually_sorted_keys):
-                yield join_paths(key, k), val
-        else:
-            yield key, value
+    pass
 
 
 def is_non_empty_dict(python_object):
-    return isinstance(python_object, dict) and python_object
+    pass
 
 
 def iterate_flattened(d):
@@ -604,10 +567,7 @@ def format_sacred_error(e, short_usage):
 @wrapt.decorator
 def optional_kwargs_decorator(wrapped, instance=None, args=None, kwargs=None):
     # here wrapped is itself a decorator
-    if args:  # means it was used as a normal decorator (so just call it)
-        return wrapped(*args, **kwargs)
-    else:  # used with kwargs, so we need to return a decorator
-        return partial(wrapped, **kwargs)
+    pass
 
 
 def get_inheritors(cls):
@@ -641,34 +601,7 @@ def apply_backspaces_and_linefeeds(text):
     If final line ends with a carriage it keeps it to be concatenable with next
     output chunk.
     """
-    orig_lines = text.split("\n")
-    orig_lines_len = len(orig_lines)
-    new_lines = []
-    for orig_line_idx, orig_line in enumerate(orig_lines):
-        chars, cursor = [], 0
-        orig_line_len = len(orig_line)
-        for orig_char_idx, orig_char in enumerate(orig_line):
-            if orig_char == "\r" and (
-                orig_char_idx != orig_line_len - 1
-                or orig_line_idx != orig_lines_len - 1
-            ):
-                cursor = 0
-            elif orig_char == "\b":
-                cursor = max(0, cursor - 1)
-            else:
-                if (
-                    orig_char == "\r"
-                    and orig_char_idx == orig_line_len - 1
-                    and orig_line_idx == orig_lines_len - 1
-                ):
-                    cursor = len(chars)
-                if cursor == len(chars):
-                    chars.append(orig_char)
-                else:
-                    chars[cursor] = orig_char
-                cursor += 1
-        new_lines.append("".join(chars))
-    return "\n".join(new_lines)
+    pass
 
 
 def module_exists(modname):
@@ -687,7 +620,7 @@ def modules_exist(*modnames):
 
 def module_is_in_cache(modname):
     """Checks if a module was imported before (is in the import cache)."""
-    return modname in sys.modules
+    pass
 
 
 def parse_version(version_string):

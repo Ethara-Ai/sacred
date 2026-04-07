@@ -539,14 +539,7 @@ class PackageDependency:
 
 def convert_path_to_module_parts(path):
     """Convert path to a python file into list of module names."""
-    module_parts = list(path.parts)
-    if module_parts[-1] in ["__init__.py", "__init__.pyc"]:
-        # remove trailing __init__.py
-        module_parts = module_parts[:-1]
-    else:
-        # remove file extension
-        module_parts[-1], _ = os.path.splitext(module_parts[-1])
-    return module_parts
+    pass
 
 
 def is_local_source(filename, modname, experiment_path):
@@ -573,139 +566,56 @@ def is_local_source(filename, modname, experiment_path):
         True if the module was imported locally from (a subdir of) the
         experiment_path, and False otherwise.
     """
-    filename = Path(os.path.abspath(os.path.realpath(filename)))
-    experiment_path = Path(os.path.abspath(os.path.realpath(experiment_path)))
-    if experiment_path not in filename.parents:
-        return False
-    rel_path = filename.relative_to(experiment_path)
-    path_parts = convert_path_to_module_parts(rel_path)
-
-    mod_parts = modname.split(".")
-    if path_parts == mod_parts:
-        return True
-    if len(path_parts) > len(mod_parts):
-        return False
-    abs_path_parts = convert_path_to_module_parts(filename)
-    return all([p == m for p, m in zip(reversed(abs_path_parts), reversed(mod_parts))])
+    pass
 
 
 def get_main_file(globs, save_git_info):
-    filename = globs.get("__file__")
-
-    if filename is None:
-        experiment_path = os.path.abspath(os.path.curdir)
-        main = None
-    else:
-        main = Source.create(globs.get("__file__"), save_git_info)
-        experiment_path = os.path.dirname(main.filename)
-    return experiment_path, main
+    pass
 
 
 def iterate_imported_modules(globs):
-    checked_modules = set(MODULE_BLACKLIST)
-    for glob in globs.values():
-        if isinstance(glob, module):
-            mod_path = glob.__name__
-        elif hasattr(glob, "__module__"):
-            mod_path = glob.__module__
-        else:
-            continue  # pragma: no cover
-
-        if not mod_path:
-            continue
-
-        for modname in iter_prefixes(mod_path):
-            if modname in checked_modules:
-                continue
-            checked_modules.add(modname)
-            mod = sys.modules.get(modname)
-            if mod is not None:
-                yield modname, mod
+    pass
 
 
 def iterate_all_python_files(base_path):
     # TODO support ignored directories/files
-    for dirname, subdirlist, filelist in os.walk(base_path):
-        if "__pycache__" in dirname:
-            continue
-        for filename in filelist:
-            if filename.endswith(".py"):
-                yield os.path.join(base_path, dirname, filename)
+    pass
 
 
 def iterate_sys_modules():
-    items = list(sys.modules.items())
-    for modname, mod in items:
-        if modname not in MODULE_BLACKLIST and mod is not None:
-            yield modname, mod
+    pass
 
 
 def get_sources_from_modules(module_iterator, base_path, save_git_info):
-    sources = set()
-    for modname, mod in module_iterator:
-        # hasattr doesn't work with python extensions
-        if not getattr(mod, "__file__", None):
-            continue
-
-        filename = os.path.abspath(mod.__file__)
-        if filename not in sources and is_local_source(filename, modname, base_path):
-            s = Source.create(filename, save_git_info)
-            sources.add(s)
-    return sources
+    pass
 
 
 def get_dependencies_from_modules(module_iterator, base_path):
-    dependencies = set()
-    for modname, mod in module_iterator:
-        # hasattr doesn't work with python extensions
-        if getattr(mod, "__file__", None) and is_local_source(
-            os.path.abspath(mod.__file__), modname, base_path
-        ):
-            continue
-        if modname.startswith("_") or "." in modname:
-            continue
-
-        try:
-            pdep = PackageDependency.create(mod)
-            if pdep.version is not None:
-                dependencies.add(pdep)
-        except AttributeError:
-            pass
-    return dependencies
+    pass
 
 
 def get_sources_from_sys_modules(globs, base_path, save_git_info):
-    return get_sources_from_modules(iterate_sys_modules(), base_path, save_git_info)
+    pass
 
 
 def get_sources_from_imported_modules(globs, base_path, save_git_info):
-    return get_sources_from_modules(
-        iterate_imported_modules(globs), base_path, save_git_info
-    )
+    pass
 
 
 def get_sources_from_local_dir(globs, base_path, save_git_info):
-    return {
-        Source.create(filename, save_git_info)
-        for filename in iterate_all_python_files(base_path)
-    }
+    pass
 
 
 def get_dependencies_from_sys_modules(globs, base_path):
-    return get_dependencies_from_modules(iterate_sys_modules(), base_path)
+    pass
 
 
 def get_dependencies_from_imported_modules(globs, base_path):
-    return get_dependencies_from_modules(iterate_imported_modules(globs), base_path)
+    pass
 
 
 def get_dependencies_from_pkg(globs, base_path):
-    dependencies = set()
-    for dist in pkg_resources.working_set:
-        if dist.version == "0.0.0":
-            continue  # ugly hack to deal with pkg-resource version bug
-        dependencies.add(PackageDependency(dist.project_name, dist.version))
-    return dependencies
+    pass
 
 
 source_discovery_strategies = {
@@ -725,22 +635,4 @@ dependency_discovery_strategies = {
 
 def gather_sources_and_dependencies(globs, save_git_info, base_dir=None):
     """Scan the given globals for modules and return them as dependencies."""
-    experiment_path, main = get_main_file(globs, save_git_info)
-
-    base_dir = base_dir or experiment_path
-
-    gather_sources = source_discovery_strategies[SETTINGS["DISCOVER_SOURCES"]]
-    sources = gather_sources(globs, base_dir, save_git_info)
-    if main is not None:
-        sources.add(main)
-
-    gather_dependencies = dependency_discovery_strategies[
-        SETTINGS["DISCOVER_DEPENDENCIES"]
-    ]
-    dependencies = gather_dependencies(globs, base_dir)
-
-    if opt.has_numpy:
-        # Add numpy as a dependency because it might be used for randomness
-        dependencies.add(PackageDependency.create(opt.np))
-
-    return main, sources, dependencies
+    pass

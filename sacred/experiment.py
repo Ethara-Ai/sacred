@@ -147,9 +147,7 @@ class Experiment(Ingredient):
 
         Usually it is more convenient to use ``automain`` instead.
         """
-        captured = self.command(function)
-        self.default_command = captured.__name__
-        return captured
+        pass
 
     def automain(self, function):
         """
@@ -173,23 +171,7 @@ class Experiment(Ingredient):
             if __name__ == '__main__':
                 ex.run_commandline()
         """
-        captured = self.main(function)
-        if function.__module__ == "__main__":
-            # Ensure that automain is not used in interactive mode.
-            import inspect
-
-            main_filename = inspect.getfile(function)
-            if main_filename == "<stdin>" or (
-                main_filename.startswith("<ipython-input-")
-                and main_filename.endswith(">")
-            ):
-                raise RuntimeError(
-                    "Cannot use @ex.automain decorator in "
-                    "interactive mode. Use @ex.main instead."
-                )
-
-            self.run_commandline()
-        return captured
+        pass
 
     def option_hook(self, function):
         """
@@ -208,14 +190,7 @@ class Experiment(Ingredient):
         but changing them has no effect. Only modification on
         flags (entries starting with ``'--'``) are considered.
         """
-        sig = Signature(function)
-        if "options" not in sig.arguments:
-            raise KeyError(
-                "option_hook functions must have an argument called"
-                " 'options', but got {}".format(sig.arguments)
-            )
-        self.option_hooks.append(function)
-        return function
+        pass
 
     # =========================== Public Interface ============================
 
@@ -373,8 +348,7 @@ class Experiment(Ingredient):
         -------
         The opened file-object.
         """
-        assert self.current_run is not None, "Can only be called during a run."
-        return self.current_run.open_resource(filename, mode)
+        pass
 
     def add_resource(self, filename: PathType) -> None:
         """Add a file as a resource.
@@ -392,8 +366,7 @@ class Experiment(Ingredient):
         filename
             name of the file to be stored as a resource
         """
-        assert self.current_run is not None, "Can only be called during a run."
-        self.current_run.add_resource(filename)
+        pass
 
     def add_artifact(
         self,
@@ -425,8 +398,7 @@ class Experiment(Ingredient):
             optionally attach a content-type to the artifact.
             This only has an effect when using the MongoObserver.
         """
-        assert self.current_run is not None, "Can only be called during a run."
-        self.current_run.add_artifact(filename, name, metadata, content_type)
+        pass
 
     @property
     def info(self) -> dict:
@@ -443,7 +415,7 @@ class Experiment(Ingredient):
                 # [...]
                 _run.info   # == ex.info
         """
-        return self.current_run.info
+        pass
 
     def log_scalar(self, name: str, value: float, step: Optional[int] = None) -> None:
         """
@@ -465,9 +437,7 @@ class Experiment(Ingredient):
             If not specified, an internal counter for each metric
             is used, incremented by one.
         """
-        # Method added in change https://github.com/chovanecm/sacred/issues/4
-        # The same as Run.log_scalar
-        self.current_run.log_scalar(name, value, step)
+        pass
 
     def post_process_name(self, name, ingredient):
         if ingredient == self:

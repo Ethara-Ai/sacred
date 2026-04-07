@@ -7,9 +7,7 @@ from sacred.utils import join_paths, SacredError
 
 
 def fallback_dict(fallback, **kwargs):
-    fallback_copy = fallback.copy()
-    fallback_copy.update(kwargs)
-    return fallback_copy
+    pass
 
 
 class DogmaticDict(dict):
@@ -25,33 +23,14 @@ class DogmaticDict(dict):
 
     @property
     def fallback(self):
-        return self._fallback
+        pass
 
     @fallback.setter
     def fallback(self, newval):
-        ffkeys = set(self.fixed.keys()).intersection(set(newval.keys()))
-        for k in ffkeys:
-            if isinstance(self.fixed[k], DogmaticDict):
-                self.fixed[k].fallback = newval[k]
-            elif isinstance(self.fixed[k], dict):
-                self.fixed[k] = DogmaticDict(self.fixed[k])
-                self.fixed[k].fallback = newval[k]
-
-        self._fallback = newval
+        pass
 
     def _log_blocked_setitem(self, key, value, fixed_value):
-        if type_changed(value, fixed_value):
-            self.typechanges[key] = (type(value), type(fixed_value))
-
-        if is_different(value, fixed_value):
-            self.modified.add(key)
-
-        # if both are dicts recursively collect modified and typechanges
-        if isinstance(fixed_value, DogmaticDict) and isinstance(value, dict):
-            for k, val in fixed_value.typechanges.items():
-                self.typechanges[join_paths(key, k)] = val
-
-            self.modified |= {join_paths(key, m) for m in fixed_value.modified}
+        pass
 
     def __setitem__(self, key, value):
         if key not in self.fixed:
@@ -88,7 +67,7 @@ class DogmaticDict(dict):
             return self.fallback.get(k, d)
 
     def has_key(self, item):
-        return self.__contains__(item)
+        pass
 
     def __delitem__(self, key):
         if key not in self.fixed:
@@ -238,11 +217,11 @@ if opt.has_yaml:
     # Register read-only containers for yaml
     def read_only_dict_representer(dumper, data):
         """Saves `ReadOnlyDict` as `dict`."""
-        return dumper.represent_dict(data)
+        pass
 
     def read_only_list_representer(dumper, data):
         """Saves `ReadOnlyList` as `list`."""
-        return dumper.represent_list(data)
+        pass
 
     opt.yaml.add_representer(ReadOnlyDict, read_only_dict_representer)
     opt.yaml.add_representer(ReadOnlyList, read_only_list_representer)
@@ -292,28 +271,9 @@ if opt.has_numpy:
 
 
 def type_changed(old_value, new_value):
-    sot = SIMPLIFY_TYPE.get(type(old_value), type(old_value))
-    snt = SIMPLIFY_TYPE.get(type(new_value), type(new_value))
-    return sot != snt and old_value is not None  # ignore typechanges from None
+    pass
 
 
 def is_different(old_value, new_value):
     """Numpy aware comparison between two values."""
-    if opt.has_numpy:
-        # Reproduces np.array_equal from numpy<2
-        # np.array_equal raises an exception when the arguments are scalar and
-        # differ in type (e.g. int and str) in numpy>=2.0
-        try:
-            old_value = opt.np.asarray(old_value)
-            new_value = opt.np.asarray(new_value)
-            if old_value.shape != new_value.shape:
-                return True
-            result = old_value != new_value
-            if isinstance(result, bool):
-                return result
-            else:
-                return result.all()
-        except:  # if anything goes wrong, it is not equal
-            return True
-
-    return old_value != new_value
+    pass

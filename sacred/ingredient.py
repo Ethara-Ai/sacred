@@ -96,11 +96,7 @@ class Ingredient:
         If a ``prefix`` is specified, the search for suitable
         entries is performed in the corresponding subtree of the configuration.
         """
-        if function in self.captured_functions:
-            return function
-        captured_function = create_captured_function(function, prefix=prefix)
-        self.captured_functions.append(captured_function)
-        return captured_function
+        pass
 
     @optional_kwargs_decorator
     def pre_run_hook(self, func, prefix=None):
@@ -110,9 +106,7 @@ class Ingredient:
         Pre-run hooks are captured functions that are run, just before the
         main function is executed.
         """
-        cf = self.capture(func, prefix=prefix)
-        self.pre_run_hooks.append(cf)
-        return cf
+        pass
 
     @optional_kwargs_decorator
     def post_run_hook(self, func, prefix=None):
@@ -122,9 +116,7 @@ class Ingredient:
         Post-run hooks are captured functions that are run, just after the
         main function is executed.
         """
-        cf = self.capture(func, prefix=prefix)
-        self.post_run_hooks.append(cf)
-        return cf
+        pass
 
     @optional_kwargs_decorator
     def command(self, function=None, prefix=None, unobserved=False):
@@ -142,10 +134,7 @@ class Ingredient:
         A command can be made unobserved (i.e. ignoring all observers) by
         passing the unobserved=True keyword argument.
         """
-        captured_f = self.capture(function, prefix=prefix)
-        captured_f.unobserved = unobserved
-        self.commands[function.__name__] = captured_f
-        return captured_f
+        pass
 
     def config(self, function):
         """
@@ -168,9 +157,7 @@ class Ingredient:
 
         See :ref:`named_configurations`.
         """
-        config_scope = ConfigScope(func)
-        self._add_named_config(func.__name__, config_scope)
-        return config_scope
+        pass
 
     def config_hook(self, func):
         """
@@ -187,20 +174,7 @@ class Ingredient:
         Note that they are not restricted to the local namespace of the
         ingredient.
         """
-        argspec = inspect.getfullargspec(func)
-        args = ["config", "command_name", "logger"]
-        if not (
-            argspec.args == args
-            and argspec.varargs is None
-            and not argspec.kwonlyargs
-            and argspec.defaults is None
-        ):
-            raise ValueError(
-                "Wrong signature for config_hook. Expected: "
-                "(config, command_name, logger)"
-            )
-        self.config_hooks.append(func)
-        return self.config_hooks[-1]
+        pass
 
     # =========================== Public Interface ============================
 
@@ -224,9 +198,7 @@ class Ingredient:
         self.configurations.append(self._create_config_dict(cfg_or_file, kw_conf))
 
     def _add_named_config(self, name, conf):
-        if name in self.named_configs:
-            raise KeyError('Configuration name "{}" already in use!'.format(name))
-        self.named_configs[name] = conf
+        pass
 
     @staticmethod
     def _create_config_dict(cfg_or_file, kw_conf):
@@ -269,7 +241,7 @@ class Ingredient:
         :param kw_conf: Configuration entries to be added to this
                         ingredient/experiment.
         """
-        self._add_named_config(name, self._create_config_dict(cfg_or_file, kw_conf))
+        pass
 
     def add_source_file(self, filename):
         """
@@ -278,7 +250,7 @@ class Ingredient:
         :param filename: filename of the source to be added as dependency
         :type filename: str
         """
-        self.sources.add(Source.create(filename, self.save_git_info))
+        pass
 
     def add_package_dependency(self, package_name, version):
         """
@@ -289,9 +261,7 @@ class Ingredient:
         :param version: The (minimum) version of the package
         :type version: str
         """
-        if not PEP440_VERSION_PATTERN.match(version):
-            raise ValueError('Invalid Version: "{}"'.format(version))
-        self.dependencies.add(PackageDependency(package_name, version))
+        pass
 
     def post_process_name(self, name, ingredient):
         """Can be overridden to change the command name."""
@@ -325,11 +295,7 @@ class Ingredient:
         config
             The corresponding named config.
         """
-        for ingredient, _ in self.traverse_ingredients():
-            for config_name, config in ingredient.named_configs.items():
-                config_name = join_paths(ingredient.path, config_name)
-                config_name = self.post_process_name(config_name, ingredient)
-                yield config_name, config
+        pass
 
     def get_experiment_info(self):
         """Get a dictionary with information about this experiment.
@@ -354,7 +320,7 @@ class Ingredient:
         mainfile = self.mainfile.to_json(self.base_dir)[0] if self.mainfile else None
 
         def name_lower(d):
-            return d.name.lower()
+            pass
 
         return dict(
             name=self.path,

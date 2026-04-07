@@ -32,7 +32,7 @@ yaml_extensions = (".yaml", ".yml")
 if opt.has_yaml:
 
     def load_yaml(filename):
-        return opt.yaml.load(filename, Loader=opt.yaml.FullLoader)
+        pass
 
     yaml_handler = Handler(load_yaml, opt.yaml.dump, "")
 
@@ -63,6 +63,4 @@ def load_config_file(filename):
 
 
 def save_config_file(config, filename):
-    handler = get_handler(filename)
-    with open(filename, "w" + handler.mode) as f:
-        handler.dump(config, f)
+    pass

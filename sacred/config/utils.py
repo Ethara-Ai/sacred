@@ -36,69 +36,19 @@ def assert_is_valid_key(key):
       if the key violates any requirements
 
     """
-    if SETTINGS.CONFIG.ENFORCE_KEYS_MONGO_COMPATIBLE and (
-        isinstance(key, str) and ("." in key or key[0] == "$")
-    ):
-        raise KeyError(
-            'Invalid key "{}". Config-keys cannot '
-            'contain "." or start with "$"'.format(key)
-        )
-
-    if (
-        SETTINGS.CONFIG.ENFORCE_KEYS_JSONPICKLE_COMPATIBLE
-        and isinstance(key, str)
-        and (key in jsonpickle.tags.RESERVED or key.startswith("json://"))
-    ):
-        raise KeyError(
-            'Invalid key "{}". Config-keys cannot be one of the'
-            "reserved jsonpickle tags: {}".format(key, jsonpickle.tags.RESERVED)
-        )
-
-    if SETTINGS.CONFIG.ENFORCE_STRING_KEYS and (not isinstance(key, str)):
-        raise KeyError(
-            'Invalid key "{}". Config-keys have to be strings, '
-            "but was {}".format(key, type(key))
-        )
-
-    if SETTINGS.CONFIG.ENFORCE_VALID_PYTHON_IDENTIFIER_KEYS and (
-        isinstance(key, str) and not PYTHON_IDENTIFIER.match(key)
-    ):
-        raise KeyError('Key "{}" is not a valid python identifier'.format(key))
-
-    if SETTINGS.CONFIG.ENFORCE_KEYS_NO_EQUALS and (isinstance(key, str) and "=" in key):
-        raise KeyError(
-            'Invalid key "{}". Config keys may not contain an'
-            'equals sign ("=").'.format("=")
-        )
+    pass
 
 
 def normalize_numpy(obj):
-    if opt.has_numpy and isinstance(obj, opt.np.generic):
-        try:
-            return obj.item()
-        except ValueError:
-            pass
-    return obj
+    pass
 
 
 def normalize_or_die(obj):
-    if isinstance(obj, dict):
-        res = dict()
-        for key, value in obj.items():
-            assert_is_valid_key(key)
-            res[key] = normalize_or_die(value)
-        return res
-    elif isinstance(obj, (list, tuple)):
-        return list([normalize_or_die(value) for value in obj])
-    return normalize_numpy(obj)
+    pass
 
 
 def recursive_fill_in(config, preset):
-    for key in preset:
-        if key not in config:
-            config[key] = preset[key]
-        elif isinstance(config[key], dict) and isinstance(preset[key], dict):
-            recursive_fill_in(config[key], preset[key])
+    pass
 
 
 def chain_evaluate_config_scopes(config_scopes, fixed=None, preset=None, fallback=None):

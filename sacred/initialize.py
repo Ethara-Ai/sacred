@@ -248,16 +248,7 @@ def get_configuration(scaffolding):
 
 
 def distribute_named_configs(scaffolding, named_configs):
-    for ncfg in named_configs:
-        if os.path.exists(ncfg):
-            scaffolding[""].use_named_config(ncfg)
-        else:
-            path, _, cfg_name = ncfg.rpartition(".")
-            if path not in scaffolding:
-                raise KeyError(
-                    'Ingredient for named config "{}" not found'.format(ncfg)
-                )
-            scaffolding[path].use_named_config(cfg_name)
+    pass
 
 
 def initialize_logging(experiment, scaffolding, log_level=None):

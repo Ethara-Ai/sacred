@@ -64,7 +64,7 @@ class CLIOption:
         return self.apply_function(args, run)
 
     def get_name(self):
-        return self.apply_function.__name__
+        pass
 
     def get_description(self):
         return inspect.getdoc(self.apply_function) or ""
@@ -72,7 +72,7 @@ class CLIOption:
 
 def cli_option(short_flag: str, long_flag: str, is_flag=False):
     def wrapper(f: CLIFunction):
-        return CLIOption(f, short_flag, long_flag, is_flag)
+        pass
 
     return wrapper
 
@@ -165,10 +165,7 @@ class CommandLineOption:
 
 
 def get_name(option):
-    if isinstance(option, CLIOption):
-        return option.get_name()
-    else:
-        return option.__name__
+    pass
 
 
 @cli_option("-h", "--help", is_flag=True)
@@ -185,13 +182,13 @@ def debug_option(args, run):
     Suppress warnings about missing observers and don't filter the stacktrace.
     Also enables usage with ipython `--pdb`.
     """
-    run.debug = True
+    pass
 
 
 @cli_option("-D", "--pdb", is_flag=True)
 def pdb_option(args, run):
     """Automatically enter post-mortem debugging with pdb on failure."""
-    run.pdb = True
+    pass
 
 
 @cli_option("-l", "--loglevel")
@@ -202,19 +199,13 @@ def loglevel_option(args, run):
     Loglevel either as 0 - 50 or as string: DEBUG(10),
     INFO(20), WARNING(30), ERROR(40), CRITICAL(50)
     """
-    # TODO: sacred.initialize.create_run already takes care of this
-
-    try:
-        lvl = int(args)
-    except ValueError:
-        lvl = args
-    run.root_logger.setLevel(lvl)
+    pass
 
 
 @cli_option("-c", "--comment")
 def comment_option(args, run):
     """Add a comment to this run."""
-    run.meta_info["comment"] = args
+    pass
 
 
 @cli_option("-b", "--beat-interval")
@@ -224,25 +215,25 @@ def beat_interval_option(args, run):
 
     Time between two heartbeat events is measured in seconds.
     """
-    run.beat_interval = float(args)
+    pass
 
 
 @cli_option("-u", "--unobserved", is_flag=True)
 def unobserved_option(args, run):
     """Ignore all observers for this run."""
-    run.unobserved = True
+    pass
 
 
 @cli_option("-q", "--queue", is_flag=True)
 def queue_option(args, run):
     """Only queue this run, do not start it."""
-    run.queue_only = True
+    pass
 
 
 @cli_option("-f", "--force", is_flag=True)
 def force_option(args, run):
     """Disable warnings about suspicious changes for this run."""
-    run.force = True
+    pass
 
 
 @cli_option("-P", "--priority")
@@ -252,53 +243,31 @@ def priority_option(args, run):
     `--priority=NUMBER`
     The number represent the priority for this run.
     """
-    try:
-        priority = float(args)
-    except ValueError as e:
-        raise ValueError(
-            "The PRIORITY argument must be a number! (but was '{}')".format(args)
-        ) from e
-    run.meta_info["priority"] = priority
+    pass
 
 
 @cli_option("-e", "--enforce_clean", is_flag=True)
 def enforce_clean_option(args, run):
     """Fail if any version control repository is dirty."""
-    repos = run.experiment_info["repositories"]
-    if not repos:
-        raise RuntimeError(
-            "No version control detected. "
-            "Cannot enforce clean repository.\n"
-            "Make sure that your sources under VCS and the "
-            "corresponding python package is installed."
-        )
-    else:
-        for repo in repos:
-            if repo["dirty"]:
-                raise RuntimeError(
-                    "EnforceClean: Uncommited changes in "
-                    'the "{}" repository.'.format(repo)
-                )
+    pass
 
 
 @cli_option("-p", "--print-config", is_flag=True)
 def print_config_option(args, run):
     """Always print the configuration first."""
-    print_config(run)
-    print("-" * 79)
+    pass
 
 
 @cli_option("-i", "--id")
 def id_option(args, run):
     """Set the id for this run."""
-    run._id = args
+    pass
 
 
 @cli_option("-n", "--name")
 def name_option(args, run):
     """Set the name for this run."""
-    run.experiment_info["name"] = args
-    run.run_logger = run.root_logger.getChild(args)
+    pass
 
 
 @cli_option("-C", "--capture")
@@ -308,4 +277,4 @@ def capture_option(args, run):
 
     The argument value must be one of [no, sys, fd]
     """
-    run.capture_mode = args
+    pass

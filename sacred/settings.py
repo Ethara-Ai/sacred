@@ -26,25 +26,7 @@ class FrozenKeyMunch(Munch):
                 v.freeze_keys()
 
     def _check_can_set(self, key, value):
-        if not self.__frozen_keys:
-            return
-
-        # Don't allow unknown keys
-        if key not in self:
-            raise SettingError(
-                f"Unknown setting: {key}. Possible keys are: " f"{list(self.keys())}"
-            )
-
-        # Don't allow setting keys that represent nested settings
-        if isinstance(self[key], Munch) and not isinstance(value, Munch):
-            # We don't want to overwrite a munch mapping. This is the easiest
-            # solution and closest to the original implementation where setting
-            # a setting with a dict would likely at some point cause an
-            # exception
-            raise SettingError(
-                f"Can't set this setting ({key}) to a non-munch value "
-                f"{value}, it is a nested setting!"
-            )
+        pass
 
     def __setitem__(self, key, value):
         self._check_can_set(key, value)

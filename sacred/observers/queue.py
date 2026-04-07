@@ -45,83 +45,35 @@ class QueueObserver(RunObserver):
         logger.debug("just testing")
 
     def queued_event(self, *args, **kwargs):
-        self._queue.put(WrappedEvent("queued_event", args, kwargs))
+        pass
 
     def started_event(self, *args, **kwargs):
-        self._queue = Queue()
-        self._stop_worker_event, self._worker = IntervalTimer.create(
-            self._run, interval=self._interval
-        )
-        self._worker.start()
-
-        # Putting the started event on the queue makes no sense
-        # as it is required for initialization of the covered observer.
-        return self._covered_observer.started_event(*args, **kwargs)
+        pass
 
     def heartbeat_event(self, *args, **kwargs):
-        self._queue.put(WrappedEvent("heartbeat_event", args, kwargs))
+        pass
 
     def completed_event(self, *args, **kwargs):
-        self._queue.put(WrappedEvent("completed_event", args, kwargs))
-        self.join()
+        pass
 
     def interrupted_event(self, *args, **kwargs):
-        self._queue.put(WrappedEvent("interrupted_event", args, kwargs))
-        self.join()
+        pass
 
     def failed_event(self, *args, **kwargs):
-        self._queue.put(WrappedEvent("failed_event", args, kwargs))
-        self.join()
+        pass
 
     def resource_event(self, *args, **kwargs):
-        self._queue.put(WrappedEvent("resource_event", args, kwargs))
+        pass
 
     def artifact_event(self, *args, **kwargs):
-        self._queue.put(WrappedEvent("artifact_event", args, kwargs))
+        pass
 
     def log_metrics(self, metrics_by_name, info):
-        for metric_name, metric_values in metrics_by_name.items():
-            self._queue.put(
-                WrappedEvent("log_metrics", [metric_name, metric_values, info], {})
-            )
+        pass
 
     def _run(self):
         """Empty the queue every interval."""
-        while not self._queue.empty():
-            try:
-                event = self._queue.get()
-            except IndexError:
-                # Currently there is no event on the queue so
-                # just go back to sleep.
-                pass
-            else:
-                try:
-                    method = getattr(self._covered_observer, event.name)
-                except NameError:
-                    # The covered observer does not implement an event handler
-                    # for the event, so just discard the message.
-                    self._queue.task_done()
-                else:
-                    while True:
-                        try:
-                            method(*event.args, **event.kwargs)
-                        except:
-                            # Something went wrong during the processing of
-                            # the event so wait for some time and
-                            # then try again.
-                            logger.debug(
-                                "Error while processing event. Trying again.\n{}".format(
-                                    traceback.format_exc()
-                                )
-                            )
-                            # logging.debug(f"""Error while processing event. Trying again.
-                            # {traceback.format_exc()}""")
-
-                            self._stop_worker_event.wait(self._retry_interval)
-                            continue
-                        else:
-                            self._queue.task_done()
-                            break
+        pass
 
     def join(self):
         if self._queue is not None:
